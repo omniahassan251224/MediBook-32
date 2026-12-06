@@ -12,3 +12,25 @@ button:hover { background: #09597c; }
 .success { background: #e7f6ec; color: #1e6b3a; padding: 10px 12px; border-radius: 6px; margin-bottom: 8px; }
 .alt { text-align: center; margin-top: 18px; font-size: .9rem; }
 a { color: #0b6e99; }
+
+/* Task 6: doctors page (index.jsp) and free-slots page (slots.jsp) */
+.topbar { display: flex; justify-content: space-between; align-items: center; background: #0b6e99; color: #fff; padding: 14px 28px; }
+.topbar .brand { font-size: 1.25rem; font-weight: 700; }
+.topbar .who { font-size: .9rem; }
+.topbar a { color: #fff; }
+.panel { max-width: 900px; margin: 32px auto; background: #fff; padding: 28px 32px; border-radius: 10px;
+         box-shadow: 0 2px 12px rgba(0,0,0,.08); }
+.filter { display: flex; gap: 10px; align-items: flex-end; margin: 18px 0 24px; }
+.filter label { margin: 0 0 6px; }
+.filter select, .filter input { width: auto; min-width: 180px; }
+.filter button { margin-top: 0; width: auto; padding: 9px 20px; }
+table.grid { width: 100%; border-collapse: collapse; }
+table.grid th, table.grid td { text-align: left; padding: 12px 10px; border-bottom: 1px solid #e1e8ef; }
+table.grid th { background: #eef6fb; font-size: .9rem; }
+.day { margin-bottom: 22px; }
+.day h2 { font-size: 1rem; background: #eef6fb; padding: 8px 12px; border-radius: 6px; margin: 0 0 12px; }
+.times { display: flex; flex-wrap: wrap; gap: 10px; }
+.slot { display: inline-flex; gap: 8px; align-items: center; border: 1px solid #b9d9e9; background: #f6fbfe;
+        padding: 9px 14px; border-radius: 8px; }
+.slot em { color: #1e6b3a; font-style: normal; font-size: .8rem; }
+.back { display: inline-block; margin-top: 8px; }
