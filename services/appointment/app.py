@@ -5,11 +5,31 @@ import requests
 from flask import Flask, jsonify, request
 
 import config
-from db import get_connection
+from db import get_connection, query_all, query_one
 from errors import register_error_handlers, error_response
 
 app = Flask(__name__)
 register_error_handlers(app)
+
+
+def appointment_json(row):
+    """One appointment row -> the JSON shape returned by the GET endpoints."""
+    return {
+        "appointment_id": row["appointment_id"],
+        "patient_id": row["patient_id"],
+        "doctor_id": row["doctor_id"],
+        "slot_id": row["slot_id"],
+        "reason": row["reason"],
+        "status": row["status"],
+        "created_at": (
+            row["created_at"].strftime("%Y-%m-%d %H:%M:%S")
+            if row["created_at"] else None
+        ),
+        "updated_at": (
+            row["updated_at"].strftime("%Y-%m-%d %H:%M:%S")
+            if row["updated_at"] else None
+        ),
+    }
 
 
 def service_json(response):
@@ -312,6 +332,55 @@ def book_appointment():
     }
 
     return jsonify(response_data), 201
+
+
+@app.get("/api/appointments/<int:appointment_id>")
+def get_appointment(appointment_id):
+    """One appointment, by id. Also used by the Notification Service."""
+    row = query_one(
+        """
+        SELECT appointment_id, patient_id, doctor_id, slot_id, reason, status,
+               created_at, updated_at
+        FROM appointments
+        WHERE appointment_id = %s
+        """,
+        (appointment_id,)
+    )
+
+    if row is None:
+        return error_response(
+            404, "NOT_FOUND", f"Appointment {appointment_id} not found"
+        )
+
+    return jsonify(appointment_json(row))
+
+
+@app.get("/api/appointments")
+def list_appointments():
+    """That patient's appointments, newest first. ?patient_id= is required."""
+    raw_patient_id = request.args.get("patient_id")
+
+    if (raw_patient_id is None or not raw_patient_id.isdigit()
+            or int(raw_patient_id) <= 0):
+        return error_response(
+            400, "VALIDATION_ERROR",
+            "patient_id is required and must be a positive integer"
+        )
+
+    patient_id = int(raw_patient_id)
+
+    rows = query_all(
+        """
+        SELECT appointment_id, patient_id, doctor_id, slot_id, reason, status,
+               created_at, updated_at
+        FROM appointments
+        WHERE patient_id = %s
+        ORDER BY created_at DESC, appointment_id DESC
+        """,
+        (patient_id,)
+    )
+
+    return jsonify([appointment_json(row) for row in rows])
 
 
 if __name__ == "__main__":
