@@ -16,7 +16,7 @@ DB_CONFIG = {
     "database": "clinic_system",
 }
 
-DOCTOR_URL = "http://localhost:5002"
-PATIENT_URL = "http://localhost:5004"
+DOCTOR_URL = "http://127.0.0.1:5002"
+PATIENT_URL = "http://127.0.0.1:5004"
 
 REQUEST_TIMEOUT = 3
