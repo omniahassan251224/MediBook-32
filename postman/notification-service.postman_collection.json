@@ -1,0 +1,167 @@
+{
+  "info": {
+    "name": "MediBook-32 Notification Service",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost:5005/health"
+        }
+      }
+    },
+    {
+      "name": "Send CONFIRMED (201)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost:5005/api/notifications/send"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"appointment_id\": 1, \"type\": \"CONFIRMED\"}"
+        }
+      }
+    },
+    {
+      "name": "Send CANCELLED (201)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost:5005/api/notifications/send"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"appointment_id\": 1, \"type\": \"CANCELLED\"}"
+        }
+      }
+    },
+    {
+      "name": "Send COMPLETED (201)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost:5005/api/notifications/send"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"appointment_id\": 1, \"type\": \"COMPLETED\"}"
+        }
+      }
+    },
+    {
+      "name": "Send unknown appointment (404)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost:5005/api/notifications/send"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"appointment_id\": 9999, \"type\": \"CONFIRMED\"}"
+        }
+      }
+    },
+    {
+      "name": "Send bad type (400)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost:5005/api/notifications/send"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"appointment_id\": 1, \"type\": \"BAD\"}"
+        }
+      }
+    },
+    {
+      "name": "Send missing appointment_id (400)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost:5005/api/notifications/send"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"type\": \"CONFIRMED\"}"
+        }
+      }
+    },
+    {
+      "name": "List patient 1 (200)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost:5005/api/notifications?patient_id=1"
+        }
+      }
+    },
+    {
+      "name": "List without patient_id (400)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost:5005/api/notifications"
+        }
+      }
+    }
+  ]
+}
