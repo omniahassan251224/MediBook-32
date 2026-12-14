@@ -45,7 +45,7 @@
             <h2><c:out value="${day.key}"/></h2>
             <div class="times">
               <c:forEach var="slot" items="${day.value}">
-                <span class="slot"><c:out value="${slot.time}"/> <em>Available</em></span>
+                <a class="slot" href="${pageContext.request.contextPath}/book?doctor_id=${doctor.doctorId}&amp;slot_id=${slot.slotId}"><c:out value="${slot.time}"/> <em>Book</em></a>
               </c:forEach>
             </div>
           </section>

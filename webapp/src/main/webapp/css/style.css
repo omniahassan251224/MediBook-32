@@ -34,3 +34,12 @@ table.grid th { background: #eef6fb; font-size: .9rem; }
         padding: 9px 14px; border-radius: 8px; }
 .slot em { color: #1e6b3a; font-style: normal; font-size: .8rem; }
 .back { display: inline-block; margin-top: 8px; }
+
+/* Booking pages (book.jsp and confirmation.jsp) */
+a.slot { text-decoration: none; color: inherit; }
+a.slot:hover { border-color: #0b6e99; background: #eef6fb; }
+table.summary { margin-bottom: 20px; }
+table.summary th { width: 40%; }
+.num { text-align: right; white-space: nowrap; }
+tr.total th, tr.total td { font-weight: 700; font-size: 1.05rem; background: #e7f6ec; }
+h2.section { font-size: 1.1rem; margin: 8px 0 10px; }
