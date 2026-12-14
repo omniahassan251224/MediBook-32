@@ -19,10 +19,10 @@ DB_CONFIG = {
 }
 
 # Other services this one calls (Phase 2)
-APPOINTMENT_URL = "http://localhost:5001"
-DOCTOR_URL = "http://localhost:5002"
-BILLING_URL = "http://localhost:5003"
-PATIENT_URL = "http://localhost:5004"
+APPOINTMENT_URL = "http://127.0.0.1:5001"
+DOCTOR_URL = "http://127.0.0.1:5002"
+BILLING_URL = "http://127.0.0.1:5003"
+PATIENT_URL = "http://127.0.0.1:5004"
 
 # Ground rule 5: every call to another service uses this timeout (seconds)
 REQUEST_TIMEOUT = 3

@@ -13,9 +13,9 @@ DB_CONFIG = {
     "database": "clinic_system",
 }
 
-DOCTOR_URL = "http://localhost:5002"
-BILLING_URL = "http://localhost:5003"
-PATIENT_URL = "http://localhost:5004"
-NOTIFICATION_URL = "http://localhost:5005"
+DOCTOR_URL = "http://127.0.0.1:5002"
+BILLING_URL = "http://127.0.0.1:5003"
+PATIENT_URL = "http://127.0.0.1:5004"
+NOTIFICATION_URL = "http://127.0.0.1:5005"
 
 REQUEST_TIMEOUT = 3
