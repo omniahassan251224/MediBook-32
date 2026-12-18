@@ -324,6 +324,67 @@ def increment_visits(patient_id):
 
 
 # --------------------------------------------------
+# Get Patient Appointments
+# --------------------------------------------------
+
+@app.route("/api/patients/<int:patient_id>/appointments", methods=["GET"])
+def get_patient_appointments(patient_id):
+
+    patient = query_one(
+        """
+        SELECT
+            patient_id,
+            name,
+            email,
+            phone,
+            insurance_plan_code,
+            completed_visits
+        FROM patients
+        WHERE patient_id = %s
+        """,
+        (patient_id,)
+    )
+
+    if not patient:
+        return error_response(
+            404, "NOT_FOUND", f"Patient {patient_id} not found."
+        )
+
+    try:
+        response = requests.get(
+            f"{config.APPOINTMENT_SERVICE_URL}/api/appointments",
+            params={"patient_id": patient_id},
+            timeout=config.REQUEST_TIMEOUT
+        )
+    except requests.exceptions.RequestException:
+        return error_response(
+            503, "SERVICE_UNAVAILABLE",
+            "Appointment Service is unavailable."
+        )
+
+    if response.status_code != 200:
+        return error_response(
+            503, "SERVICE_UNAVAILABLE",
+            "Could not retrieve patient appointments."
+        )
+
+    try:
+        appointments = response.json()
+        if not isinstance(appointments, list):
+            raise ValueError("Expected an appointment list")
+    except (ValueError, TypeError):
+        return error_response(
+            503, "SERVICE_UNAVAILABLE",
+            "Appointment Service returned an invalid response."
+        )
+
+    return jsonify({
+        "patient": patient,
+        "appointments": appointments
+    }), 200
+
+
+# --------------------------------------------------
 # Run Service
 # --------------------------------------------------
 
