@@ -10,27 +10,16 @@ tables and reaches other services only through their HTTP APIs (never their tabl
 
 ---
 
-## Team members and ownership (Team 32)
+## Team members (Team 32)
 
-| Name | Student ID | Main ownership |
-|---|---|---|
-| Omnia Hassan Sayed | 20231027 | Initial repository & `database/` (`schema.sql`, `sample_data.sql`, `create_user.sql`), **Doctor & Schedule Service**, **Patient Service** (register, login, profile, visits), Appointment booking flow, Patient `GET /api/patients/{id}/appointments`, F1 appointment date filter |
-| Rawan Khaled Atia | 20231062 | **Notification Service** + its Postman collection, web app base (Maven project, `ApiClient`, `Config`, `AuthFilter`, `LoginServlet`, `RegisterServlet`, `LogoutServlet`, `login.jsp`, `register.jsp`, CSS), booking compensation hardening |
-| Nima Galal Abdelrahman | 20220742 | **Billing Service** (plans, quote, invoices, invoice cancel), initial Appointment service, `myappointments.jsp`, `MyAppointmentsServlet`, `CancelServlet` |
-| Abdalla Ayman El Sayed | 20230226 | `book.jsp`, `confirmation.jsp`, `QuoteServlet`, `BookServlet`, unified Postman collection (`postman/medibook-32.postman_collection.json`), `127.0.0.1` service URLs |
-| Abd El Rahman Saber | 20230208 | Appointment `cancel` and `complete` flows, Billing invoice cancel endpoint, F1 **Doctor Dashboard** (`doctor.jsp`, `DoctorDashboardServlet`), `error.jsp`, `ApiClient` helpers |
-| Mohamed Kamal | 20230349 | Doctor browsing pages (`DoctorServlet`, `SlotServlet`, `index.jsp`, `slots.jsp`), Appointment `GET` endpoints, **F2 Reschedule** (service + web UI + Postman), **README, final documentation & demo** |
-
-### Phase 3 task division
-
-| # | Task | Owner |
-|---|---|---|
-| 1 | Compensation & 503 handling in `book` | Rawan Khaled Atia |
-| 2 | Cancel & Complete in Appointment | Abd El Rahman Saber |
-| 3 | Patient `GET /{id}/appointments` + Appointment `GET /api/appointments?doctor_id=&date=` | Omnia Hassan Sayed |
-| 4 | `myappointments.jsp`, `MyAppointmentsServlet`, `CancelServlet` | Nima Galal Abdelrahman |
-| 5 | `doctor.jsp`, `DoctorDashboardServlet` (F1), `error.jsp` | Abd El Rahman Saber |
-| 6 | README, F2 Reschedule, Full Documentation & Final Demo | Mohamed Kamal |
+| Name | Student ID |
+|---|---|
+| Omnia Hassan Sayed | 20231027 |
+| Rawan Khaled Atia | 20231062 |
+| Nima Galal Abdelrahman | 20220742 |
+| Abdalla Ayman El Sayed | 20230226 |
+| Abd El Rahman Saber | 20230208 |
+| Mohamed Kamal | 20230349 |
 
 ---
 
