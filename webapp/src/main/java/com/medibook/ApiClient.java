@@ -41,6 +41,15 @@ public final class ApiClient {
         return CLIENT.send(req, HttpResponse.BodyHandlers.ofString());
     }
 
+    /** PUT with no body (cancel, complete, reserve, release). */
+    public static HttpResponse<String> put(String url) throws IOException, InterruptedException {
+        HttpRequest req = HttpRequest.newBuilder(URI.create(url))
+                .timeout(Duration.ofSeconds(5))
+                .PUT(HttpRequest.BodyPublishers.noBody())
+                .build();
+        return CLIENT.send(req, HttpResponse.BodyHandlers.ofString());
+    }
+
     public static JsonObject json(HttpResponse<String> response) {
         return JsonParser.parseString(response.body()).getAsJsonObject();
     }

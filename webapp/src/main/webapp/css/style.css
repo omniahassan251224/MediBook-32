@@ -43,3 +43,11 @@ table.summary th { width: 40%; }
 .num { text-align: right; white-space: nowrap; }
 tr.total th, tr.total td { font-weight: 700; font-size: 1.05rem; background: #e7f6ec; }
 h2.section { font-size: 1.1rem; margin: 8px 0 10px; }
+
+/* F1 doctor dashboard (doctor.jsp) */
+.inline-form { margin: 0; }
+.inline-form button { margin: 0; width: auto; padding: 6px 14px; font-size: .9rem; }
+.status { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: .8rem; font-weight: 600; }
+.status-CONFIRMED { background: #e3f1fb; color: #0b6e99; }
+.status-COMPLETED { background: #e7f6ec; color: #1e6b3a; }
+.status-CANCELLED { background: #fdecec; color: #a12622; }

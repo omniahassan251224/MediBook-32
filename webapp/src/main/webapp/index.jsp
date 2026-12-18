@@ -12,6 +12,7 @@
 <header class="topbar">
   <span class="brand"><%= clinicName %></span>
   <span class="who">Welcome, <c:out value="${sessionScope.patient_name}"/>
+    &middot; <a href="${pageContext.request.contextPath}/doctor">Doctor dashboard</a>
     &middot; <a href="${pageContext.request.contextPath}/logout">Log out</a></span>
 </header>
 
