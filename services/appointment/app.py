@@ -355,11 +355,103 @@ def get_appointment(appointment_id):
     return jsonify(appointment_json(row))
 
 
+
 @app.get("/api/appointments")
 def list_appointments():
-    """That patient's appointments, newest first. ?patient_id= is required."""
+    raw_doctor_id = request.args.get("doctor_id")
+    appointment_date = request.args.get("date")
     raw_patient_id = request.args.get("patient_id")
 
+    # F1: doctor's appointments on a selected date.
+    if raw_doctor_id is not None or appointment_date is not None:
+        if (raw_doctor_id is None or not raw_doctor_id.isdigit()
+                or int(raw_doctor_id) <= 0):
+            return error_response(
+                400, "VALIDATION_ERROR",
+                "doctor_id is required and must be a positive integer"
+            )
+
+        if not appointment_date:
+            return error_response(
+                400, "VALIDATION_ERROR", "date is required (YYYY-MM-DD)"
+            )
+
+        from datetime import date
+        try:
+            date.fromisoformat(appointment_date)
+        except (TypeError, ValueError):
+            return error_response(
+                400, "VALIDATION_ERROR", "date must be in YYYY-MM-DD format"
+            )
+
+        doctor_id = int(raw_doctor_id)
+
+        try:
+            doctor_response = requests.get(
+                f"{config.DOCTOR_URL}/api/doctors/{doctor_id}",
+                timeout=config.REQUEST_TIMEOUT
+            )
+        except requests.RequestException:
+            return error_response(
+                503, "SERVICE_UNAVAILABLE",
+                "Doctor & Schedule Service is unavailable"
+            )
+
+        if doctor_response.status_code == 404:
+            return error_response(
+                404, "NOT_FOUND", f"Doctor {doctor_id} not found"
+            )
+
+        if doctor_response.status_code != 200:
+            return error_response(
+                503, "SERVICE_UNAVAILABLE", "Could not retrieve doctor"
+            )
+
+        rows = query_all(
+            """
+            SELECT appointment_id, patient_id, doctor_id, slot_id, reason, status,
+                   created_at, updated_at
+            FROM appointments
+            WHERE doctor_id = %s
+            ORDER BY appointment_id DESC
+            """,
+            (doctor_id,)
+        )
+
+        matching = []
+
+        for row in rows:
+            try:
+                slot_response = requests.get(
+                    f"{config.DOCTOR_URL}/api/slots/{row['slot_id']}",
+                    timeout=config.REQUEST_TIMEOUT
+                )
+            except requests.RequestException:
+                return error_response(
+                    503, "SERVICE_UNAVAILABLE",
+                    "Doctor & Schedule Service is unavailable"
+                )
+
+            if slot_response.status_code == 404:
+                continue
+
+            if slot_response.status_code != 200:
+                return error_response(
+                    503, "SERVICE_UNAVAILABLE",
+                    "Could not retrieve appointment slot"
+                )
+
+            slot = service_json(slot_response)
+
+            if slot.get("slot_date") == appointment_date:
+                item = appointment_json(row)
+                item["slot_date"] = slot.get("slot_date")
+                item["start_time"] = slot.get("start_time")
+                matching.append(item)
+
+        return jsonify(matching), 200
+
+    # Existing patient-based list endpoint.
     if (raw_patient_id is None or not raw_patient_id.isdigit()
             or int(raw_patient_id) <= 0):
         return error_response(
@@ -380,7 +472,7 @@ def list_appointments():
         (patient_id,)
     )
 
-    return jsonify([appointment_json(row) for row in rows])
+    return jsonify([appointment_json(row) for row in rows]), 200
 
 
 # ------------------------------------------------------------------
