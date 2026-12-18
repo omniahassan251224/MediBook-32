@@ -517,7 +517,7 @@ friendly error message/handling; connection refused shows
 
 ---
 
-## 11. Final demo checklist (Discussion week)
+## 11. Final demo checklist
 
 Before the slot starts, have **MySQL, all 5 services and Tomcat running**:
 
