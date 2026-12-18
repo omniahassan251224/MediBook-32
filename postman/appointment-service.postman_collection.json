@@ -348,6 +348,192 @@
           }
         }
       ]
+    },
+    {
+      "name": "Cancel appointment 1 (must be CONFIRMED)",
+      "request": {
+        "method": "PUT",
+        "header": [],
+        "url": {
+          "raw": "{{appointment_url}}/api/appointments/1/cancel",
+          "host": [
+            "{{appointment_url}}"
+          ],
+          "path": [
+            "api",
+            "appointments",
+            "1",
+            "cancel"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"status is CANCELLED\", () => pm.expect(pm.response.json().status).to.eql(\"CANCELLED\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cancel appointment 1 again (409)",
+      "request": {
+        "method": "PUT",
+        "header": [],
+        "url": {
+          "raw": "{{appointment_url}}/api/appointments/1/cancel",
+          "host": [
+            "{{appointment_url}}"
+          ],
+          "path": [
+            "api",
+            "appointments",
+            "1",
+            "cancel"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 409\", () => pm.response.to.have.status(409));",
+              "pm.test(\"error code INVALID_STATUS\", () => pm.expect(pm.response.json().error.code).to.eql(\"INVALID_STATUS\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cancel - not found (404)",
+      "request": {
+        "method": "PUT",
+        "header": [],
+        "url": {
+          "raw": "{{appointment_url}}/api/appointments/99999/cancel",
+          "host": [
+            "{{appointment_url}}"
+          ],
+          "path": [
+            "api",
+            "appointments",
+            "99999",
+            "cancel"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 404\", () => pm.response.to.have.status(404));",
+              "pm.test(\"error code NOT_FOUND\", () => pm.expect(pm.response.json().error.code).to.eql(\"NOT_FOUND\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Complete appointment 2 (must be CONFIRMED)",
+      "request": {
+        "method": "PUT",
+        "header": [],
+        "url": {
+          "raw": "{{appointment_url}}/api/appointments/2/complete",
+          "host": [
+            "{{appointment_url}}"
+          ],
+          "path": [
+            "api",
+            "appointments",
+            "2",
+            "complete"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"status is COMPLETED\", () => pm.expect(pm.response.json().status).to.eql(\"COMPLETED\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Complete appointment 2 again (409)",
+      "request": {
+        "method": "PUT",
+        "header": [],
+        "url": {
+          "raw": "{{appointment_url}}/api/appointments/2/complete",
+          "host": [
+            "{{appointment_url}}"
+          ],
+          "path": [
+            "api",
+            "appointments",
+            "2",
+            "complete"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 409\", () => pm.response.to.have.status(409));",
+              "pm.test(\"error code INVALID_STATUS\", () => pm.expect(pm.response.json().error.code).to.eql(\"INVALID_STATUS\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Complete - not found (404)",
+      "request": {
+        "method": "PUT",
+        "header": [],
+        "url": {
+          "raw": "{{appointment_url}}/api/appointments/99999/complete",
+          "host": [
+            "{{appointment_url}}"
+          ],
+          "path": [
+            "api",
+            "appointments",
+            "99999",
+            "complete"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 404\", () => pm.response.to.have.status(404));",
+              "pm.test(\"error code NOT_FOUND\", () => pm.expect(pm.response.json().error.code).to.eql(\"NOT_FOUND\"));"
+            ]
+          }
+        }
+      ]
     }
   ]
 }

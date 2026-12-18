@@ -181,5 +181,32 @@ def get_invoice(appointment_id):
     })
 
 
+@app.put("/api/billing/invoices/<int:appointment_id>/cancel")
+def cancel_invoice(appointment_id):
+    """ISSUED -> CANCELLED in one atomic UPDATE. Called when an appointment is cancelled."""
+    conn = get_connection()
+    try:
+        cursor = conn.cursor()
+        cursor.execute(
+            "UPDATE invoices SET status = 'CANCELLED' "
+            "WHERE appointment_id = %s AND status = 'ISSUED'",
+            (appointment_id,),
+        )
+        changed = cursor.rowcount
+        conn.commit()
+    finally:
+        conn.close()
+
+    if changed == 0:
+        if query_one("SELECT invoice_id FROM invoices WHERE appointment_id = %s",
+                     (appointment_id,)) is None:
+            return error_response(404, "NOT_FOUND",
+                                  f"Invoice for appointment {appointment_id} not found")
+        return error_response(409, "INVALID_STATUS",
+                              f"Invoice for appointment {appointment_id} is already cancelled")
+
+    return get_invoice(appointment_id)
+
+
 if __name__ == "__main__":
     app.run(port=config.PORT, debug=True)

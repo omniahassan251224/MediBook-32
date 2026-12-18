@@ -383,5 +383,169 @@ def list_appointments():
     return jsonify([appointment_json(row) for row in rows])
 
 
+# ------------------------------------------------------------------
+# Phase 3: cancel (section 6.2) and complete (section 6.3)
+# ------------------------------------------------------------------
+
+def find_appointment(appointment_id):
+    return query_one(
+        """
+        SELECT appointment_id, patient_id, doctor_id, slot_id, reason, status,
+               created_at, updated_at
+        FROM appointments
+        WHERE appointment_id = %s
+        """,
+        (appointment_id,)
+    )
+
+
+def change_status(appointment_id, old_status, new_status):
+    """Change the status in ONE atomic UPDATE, only if it is still old_status.
+
+    Same idea as reserving a slot: if two requests cancel the same
+    appointment at the same moment, only one of them changes the row.
+    Returns True if the row was changed.
+    """
+    conn = get_connection()
+    try:
+        cursor = conn.cursor()
+        cursor.execute(
+            """
+            UPDATE appointments
+            SET status = %s
+            WHERE appointment_id = %s AND status = %s
+            """,
+            (new_status, appointment_id, old_status)
+        )
+        changed = cursor.rowcount
+        conn.commit()
+        cursor.close()
+    finally:
+        conn.close()
+    return changed == 1
+
+
+def call_put(url):
+    """PUT another service. Returns the reply, or None if the service is down."""
+    try:
+        return requests.put(url, timeout=config.REQUEST_TIMEOUT)
+    except requests.RequestException:
+        return None
+
+
+def notify(appointment_id, notification_type):
+    """Send a notification. A failure never undoes the action: SENT or FAILED."""
+    try:
+        reply = requests.post(
+            f"{config.NOTIFICATION_URL}/api/notifications/send",
+            json={"appointment_id": appointment_id, "type": notification_type},
+            timeout=config.REQUEST_TIMEOUT
+        )
+        return "SENT" if reply.status_code in (200, 201) else "FAILED"
+    except requests.RequestException:
+        return "FAILED"
+
+
+def load_confirmed(appointment_id, action):
+    """Step 1 of cancel and complete.
+
+    Returns (appointment, None) if it exists and is CONFIRMED,
+    otherwise (None, error response): 404 NOT_FOUND or 409 INVALID_STATUS.
+    """
+    appointment = find_appointment(appointment_id)
+    if appointment is None:
+        return None, error_response(
+            404, "NOT_FOUND", f"Appointment {appointment_id} not found"
+        )
+    if appointment["status"] != "CONFIRMED":
+        return None, error_response(
+            409, "INVALID_STATUS",
+            f"Appointment {appointment_id} is {appointment['status']}; "
+            f"only a CONFIRMED appointment can be {action}"
+        )
+    return appointment, None
+
+
+@app.put("/api/appointments/<int:appointment_id>/cancel")
+def cancel(appointment_id):
+    # Step 1: load it. 404 if missing, 409 if it is not CONFIRMED.
+    appointment, error = load_confirmed(appointment_id, "cancelled")
+    if error:
+        return error
+    slot_id = appointment["slot_id"]
+
+    # Step 2: CONFIRMED -> CANCELLED (409 if another request changed it first).
+    if not change_status(appointment_id, "CONFIRMED", "CANCELLED"):
+        return error_response(
+            409, "INVALID_STATUS",
+            f"Appointment {appointment_id} is no longer CONFIRMED"
+        )
+
+    # Step 3: release the slot so someone else can book it.
+    # 409 means the slot is already AVAILABLE, so there is nothing to release.
+    reply = call_put(f"{config.DOCTOR_URL}/api/slots/{slot_id}/release")
+    if reply is None or reply.status_code not in (200, 409):
+        change_status(appointment_id, "CANCELLED", "CONFIRMED")     # undo step 2
+        return error_response(
+            503, "SERVICE_UNAVAILABLE",
+            "Doctor & Schedule Service is unavailable; the appointment was not cancelled"
+        )
+
+    # Step 4: cancel the invoice.
+    # 404 = no invoice, 409 = already cancelled: nothing left to cancel.
+    reply = call_put(f"{config.BILLING_URL}/api/billing/invoices/{appointment_id}/cancel")
+    if reply is None or reply.status_code not in (200, 404, 409):
+        call_put(f"{config.DOCTOR_URL}/api/slots/{slot_id}/reserve")  # undo step 3
+        change_status(appointment_id, "CANCELLED", "CONFIRMED")     # undo step 2
+        return error_response(
+            503, "SERVICE_UNAVAILABLE",
+            "Billing Service is unavailable; the appointment was not cancelled"
+        )
+
+    # Step 5: notify. If this fails, the cancellation still succeeds.
+    notification = notify(appointment_id, "CANCELLED")
+
+    # Step 6: 200 with the updated appointment.
+    result = appointment_json(find_appointment(appointment_id))
+    result["notification"] = notification
+    return jsonify(result), 200
+
+
+@app.put("/api/appointments/<int:appointment_id>/complete")
+def complete(appointment_id):
+    # Step 1: load it. 404 if missing, 409 if it is not CONFIRMED.
+    appointment, error = load_confirmed(appointment_id, "completed")
+    if error:
+        return error
+
+    # Step 2: CONFIRMED -> COMPLETED (409 if another request changed it first).
+    if not change_status(appointment_id, "CONFIRMED", "COMPLETED"):
+        return error_response(
+            409, "INVALID_STATUS",
+            f"Appointment {appointment_id} is no longer CONFIRMED"
+        )
+
+    # Step 3: add 1 to the patient's completed visits (this is how a patient
+    # reaches the loyalty discount). If it fails, undo step 2, so the visit
+    # is never COMPLETED without being counted.
+    reply = call_put(
+        f"{config.PATIENT_URL}/api/patients/{appointment['patient_id']}/visits"
+    )
+    if reply is None or reply.status_code != 200:
+        change_status(appointment_id, "COMPLETED", "CONFIRMED")     # undo step 2
+        return error_response(
+            503, "SERVICE_UNAVAILABLE",
+            "Patient Service is unavailable; the visit was not marked completed"
+        )
+
+    # Step 4: notify. If this fails, the visit is still completed.
+    notification = notify(appointment_id, "COMPLETED")
+
+    # Step 5: 200 with the updated appointment.
+    result = appointment_json(find_appointment(appointment_id))
+    result["notification"] = notification
+    return jsonify(result), 200
+
+
 if __name__ == "__main__":
     app.run(port=config.PORT, debug=True)
