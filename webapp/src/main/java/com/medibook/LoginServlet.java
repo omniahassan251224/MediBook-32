@@ -34,7 +34,9 @@ public class LoginServlet extends HttpServlet {
             HttpResponse<String> r = ApiClient.post(Config.PATIENT_URL + "/api/patients/login", body);
             if (r.statusCode() == 200) {
                 JsonObject j = ApiClient.json(r);
-                req.changeSessionId();      // new session id after login (session fixation)
+                if (req.getSession(false) != null) {
+                    req.changeSessionId();      // new session id after login (session fixation)
+                }
                 HttpSession session = req.getSession(true);
                 session.setAttribute("patient_id", j.get("patient_id").getAsInt());
                 session.setAttribute("patient_name", j.get("name").getAsString());

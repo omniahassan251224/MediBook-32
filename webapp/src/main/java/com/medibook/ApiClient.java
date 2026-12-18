@@ -50,6 +50,16 @@ public final class ApiClient {
         return CLIENT.send(req, HttpResponse.BodyHandlers.ofString());
     }
 
+    /** PUT with a JSON body (F2 reschedule: {"new_slot_id": ...}). */
+    public static HttpResponse<String> put(String url, Object body) throws IOException, InterruptedException {
+        HttpRequest req = HttpRequest.newBuilder(URI.create(url))
+                .timeout(Duration.ofSeconds(5))
+                .header("Content-Type", "application/json")
+                .PUT(HttpRequest.BodyPublishers.ofString(GSON.toJson(body)))
+                .build();
+        return CLIENT.send(req, HttpResponse.BodyHandlers.ofString());
+    }
+
     public static JsonObject json(HttpResponse<String> response) {
         return JsonParser.parseString(response.body()).getAsJsonObject();
     }

@@ -42,12 +42,15 @@
             <td><c:out value="${a.time}"/></td>
             <td><c:out value="${a.reason}"/></td>
             <td><c:out value="${a.status}"/></td>
-            <td>
+            <td style="white-space:nowrap">
               <c:if test="${a.canCancel}">
-                <form method="post" action="${pageContext.request.contextPath}/cancel" style="margin:0">
+                <form class="inline-form" method="post" action="${pageContext.request.contextPath}/cancel" style="display:inline-block;margin:0">
                   <input type="hidden" name="appointment_id" value="${a.id}">
                   <button type="submit">Cancel</button>
                 </form>
+              </c:if>
+              <c:if test="${a.canReschedule}">
+                <a class="slot" style="padding:6px 12px;margin-left:6px" href="${pageContext.request.contextPath}/reschedule?appointment_id=${a.id}">Reschedule</a>
               </c:if>
             </td>
           </tr>

@@ -350,6 +350,405 @@
       ]
     },
     {
+      "name": "Reschedule appointment 1 to slot 3 (F2, must be CONFIRMED)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{appointment_url}}/api/appointments/1/reschedule",
+          "host": [
+            "{{appointment_url}}"
+          ],
+          "path": [
+            "api",
+            "appointments",
+            "1",
+            "reschedule"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"new_slot_id\": 3\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"status is CONFIRMED\", () => pm.expect(pm.response.json().status).to.eql(\"CONFIRMED\"));",
+              "pm.test(\"slot_id is 3\", () => pm.expect(pm.response.json().slot_id).to.eql(3));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reschedule - same slot (400)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{appointment_url}}/api/appointments/1/reschedule",
+          "host": [
+            "{{appointment_url}}"
+          ],
+          "path": [
+            "api",
+            "appointments",
+            "1",
+            "reschedule"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"new_slot_id\": 3\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"error code VALIDATION_ERROR\", () => pm.expect(pm.response.json().error.code).to.eql(\"VALIDATION_ERROR\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reschedule - slot of another doctor (400)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{appointment_url}}/api/appointments/1/reschedule",
+          "host": [
+            "{{appointment_url}}"
+          ],
+          "path": [
+            "api",
+            "appointments",
+            "1",
+            "reschedule"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"new_slot_id\": 5\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"error code VALIDATION_ERROR\", () => pm.expect(pm.response.json().error.code).to.eql(\"VALIDATION_ERROR\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reschedule - missing new_slot_id (400)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{appointment_url}}/api/appointments/1/reschedule",
+          "host": [
+            "{{appointment_url}}"
+          ],
+          "path": [
+            "api",
+            "appointments",
+            "1",
+            "reschedule"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"error code VALIDATION_ERROR\", () => pm.expect(pm.response.json().error.code).to.eql(\"VALIDATION_ERROR\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reschedule - booked slot (409) [when slot 2 is booked]",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{appointment_url}}/api/appointments/1/reschedule",
+          "host": [
+            "{{appointment_url}}"
+          ],
+          "path": [
+            "api",
+            "appointments",
+            "1",
+            "reschedule"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"new_slot_id\": 2\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 409\", () => pm.response.to.have.status(409));",
+              "pm.test(\"error code SLOT_NOT_AVAILABLE\", () => pm.expect(pm.response.json().error.code).to.eql(\"SLOT_NOT_AVAILABLE\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reschedule - not found (404)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{appointment_url}}/api/appointments/99999/reschedule",
+          "host": [
+            "{{appointment_url}}"
+          ],
+          "path": [
+            "api",
+            "appointments",
+            "99999",
+            "reschedule"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"new_slot_id\": 4\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 404\", () => pm.response.to.have.status(404));",
+              "pm.test(\"error code NOT_FOUND\", () => pm.expect(pm.response.json().error.code).to.eql(\"NOT_FOUND\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Doctor appointments for date (F1)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{appointment_url}}/api/appointments?doctor_id=1&date=2026-12-27",
+          "host": [
+            "{{appointment_url}}"
+          ],
+          "path": [
+            "api",
+            "appointments"
+          ],
+          "query": [
+            {
+              "key": "doctor_id",
+              "value": "1"
+            },
+            {
+              "key": "date",
+              "value": "2026-12-27"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"returns a list of appointments\", () => pm.expect(pm.response.json()).to.be.an(\"array\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Doctor appointments - bad date (400)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{appointment_url}}/api/appointments?doctor_id=1&date=27-12-2026",
+          "host": [
+            "{{appointment_url}}"
+          ],
+          "path": [
+            "api",
+            "appointments"
+          ],
+          "query": [
+            {
+              "key": "doctor_id",
+              "value": "1"
+            },
+            {
+              "key": "date",
+              "value": "27-12-2026"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"error code VALIDATION_ERROR\", () => pm.expect(pm.response.json().error.code).to.eql(\"VALIDATION_ERROR\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Doctor appointments - missing date (400)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{appointment_url}}/api/appointments?doctor_id=1",
+          "host": [
+            "{{appointment_url}}"
+          ],
+          "path": [
+            "api",
+            "appointments"
+          ],
+          "query": [
+            {
+              "key": "doctor_id",
+              "value": "1"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"error code VALIDATION_ERROR\", () => pm.expect(pm.response.json().error.code).to.eql(\"VALIDATION_ERROR\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
       "name": "Cancel appointment 1 (must be CONFIRMED)",
       "request": {
         "method": "PUT",
@@ -396,6 +795,51 @@
             "1",
             "cancel"
           ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 409\", () => pm.response.to.have.status(409));",
+              "pm.test(\"error code INVALID_STATUS\", () => pm.expect(pm.response.json().error.code).to.eql(\"INVALID_STATUS\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reschedule cancelled appointment 1 (409 INVALID_STATUS)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{appointment_url}}/api/appointments/1/reschedule",
+          "host": [
+            "{{appointment_url}}"
+          ],
+          "path": [
+            "api",
+            "appointments",
+            "1",
+            "reschedule"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"new_slot_id\": 4\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
         }
       },
       "event": [

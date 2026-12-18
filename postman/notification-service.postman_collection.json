@@ -77,6 +77,30 @@
       }
     },
     {
+      "name": "Send RESCHEDULED (201)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost:5005/api/notifications/send"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"appointment_id\": 1, \"type\": \"RESCHEDULED\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
       "name": "Send unknown appointment (404)",
       "request": {
         "method": "POST",
