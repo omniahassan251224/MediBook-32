@@ -20,6 +20,7 @@ DB_CONFIG = {
 
 # Other services URLs
 BILLING_SERVICE_URL = "http://127.0.0.1:5003"
+APPOINTMENT_SERVICE_URL = "http://127.0.0.1:5001"
 
 # Request timeout in seconds
 REQUEST_TIMEOUT = 3
